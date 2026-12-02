@@ -38,8 +38,8 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
         self.hi_min = 1.0
         self.hi_max = 5.0
         self.max_steps = max_steps
-        self.age_months: int = self.initial_month
         self.initial_month = initial_month
+        self.age_months: int = self.initial_month
         self.render_mode = render_mode
 
         # Parâmetros de degradação e risco de falha
@@ -81,7 +81,6 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
         self.action_space = spaces.Discrete(1 + len(self.maintenance_configs))
 
         self.health_index: float = self.hi_min
-        self.age_months: int = self.initial_age_months
         self.current_step: int = 0
         self.reward: float = 0.0
         self.info: Dict[str, Any] = {}
@@ -157,7 +156,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
                 np.clip(options["initial_age_months"], 0, self.max_steps - 1)
             )
         else:
-            self.age_months = self.initial_age_months
+            self.age_months = self.initial_month
 
         self.current_step = 0
         self.reward = 0.0
