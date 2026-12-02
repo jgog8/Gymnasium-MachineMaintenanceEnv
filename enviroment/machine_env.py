@@ -60,7 +60,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
                 "residual_std": 0.08,
                 "residual_min": 0.25,
                 "residual_max": 0.65,
-                "cost": 10.0,
+                "cost": 1500,
             },
             2: {
                 "name": "Manut. Pesada",
@@ -68,7 +68,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
                 "residual_std": 0.05,
                 "residual_min": 0.05,
                 "residual_max": 0.30,
-                "cost": 50.0,
+                "cost": 3500,
             },
         }
 
@@ -108,7 +108,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
 
             if failed:
                 next_hi = self.hi_max
-                reward = 0.0
+                reward = -60_000.0  # Penalidade de falha
             else:
                 degradation = float(
                     max(0.0, self.np_random.normal(self.degradation_mean, self.degradation_std))

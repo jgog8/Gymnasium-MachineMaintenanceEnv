@@ -1,15 +1,22 @@
+import os
+import numpy as np
 import torch
 from torch.distributions import Categorical
 from gymnasium.utils.env_checker import check_env
 
-from ambiente.machine_env import ContinuousMachineMaintenanceEnv
-from model.PPO.ppo import ActorCritic  # ajuste para o nome do seu arquivo
-from ambiente.view_env import plot_history
+from enviroment.machine_env import ContinuousMachineMaintenanceEnv
+from model.PPO.ppo import ActorCritic
+from enviroment.view_env import plot_history
+
+
+def normalize_obs(obs: np.ndarray, low: np.ndarray, high: np.ndarray) -> np.ndarray:
+    """Normaliza a observação para [0.0, 1.0], igual ao ambiente de treino."""
+    return (obs - low) / (high - low)
 
 
 def predict_action(
     model: ActorCritic,
-    obs,
+    obs: np.ndarray,
     device: torch.device,
     deterministic: bool = True,
 ) -> int:
@@ -30,11 +37,19 @@ if __name__ == "__main__":
 
     state_dim = env.observation_space.shape[0]
     action_dim = int(env.action_space.n)
+    obs_low = env.observation_space.low
+    obs_high = env.observation_space.high
+
+    save_dir = "trained_agents"
+    model_path = os.path.join(save_dir, "ppo_machine_maintenance.pt")
+
+    if not os.path.exists(model_path):
+        raise FileNotFoundError(
+            f"Modelo não encontrado em '{model_path}'. Treine e salve o agente antes de avaliar."
+        )
 
     model = ActorCritic(state_dim, action_dim, hidden_dim=64).to(device)
-    model.load_state_dict(
-        torch.load("ppo_machine_maintenance.pt", map_location=device, weights_only=True)
-    )
+    model.load_state_dict(torch.load(model_path, map_location=device, weights_only=True))
     model.eval()
 
     obs, info = env.reset(seed=42)
@@ -50,7 +65,10 @@ if __name__ == "__main__":
 
     while not done:
         hi = float(obs[0])
-        action = predict_action(model, obs, device, deterministic=True)
+
+        # Normaliza o HI antes de passar para a rede (caso tenha treinado com TransformObservation)
+        norm_obs = normalize_obs(obs, obs_low, obs_high)
+        action = predict_action(model, norm_obs, device, deterministic=True)
 
         obs, reward, terminated, truncated, info = env.step(action)
 
@@ -67,6 +85,8 @@ if __name__ == "__main__":
         total_reward += reward
         failed = terminated
         done = terminated or truncated
+
+    env.close()
 
     n_leve = maint_actions.count(1)
     n_pesada = maint_actions.count(2)

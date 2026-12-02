@@ -1,3 +1,4 @@
+import os
 import random
 from typing import Callable, List, Optional, Tuple
 import numpy as np
@@ -37,7 +38,7 @@ class PPOAgent:
         self,
         env_fn: Callable[[], gym.Env],
         num_envs: int = 8,
-        num_steps: int = 128,
+        num_steps: int = 360,
         ppo_epochs: int = 6,
         mini_batch_size: int = 64,
         gamma: float = 0.99,
@@ -91,6 +92,7 @@ class PPOAgent:
 
     def train(self, total_steps: int = 100_000, log_interval: int = 5) -> List[float]:
         """Treina o agente e retorna a lista de retornos de cada episódio concluído."""
+        self.model.train()
         episode_rewards = np.zeros(self.num_envs, dtype=np.float32)
         completed_returns: List[float] = []
 
@@ -202,6 +204,7 @@ class PPOAgent:
 
     def predict(self, state: np.ndarray, deterministic: bool = True) -> int:
         """Retorna a ação escolhida pela política para uma observação."""
+        self.model.eval()
         state_tensor = torch.tensor(state, dtype=torch.float32, device=self.device)
         with torch.no_grad():
             logits, _ = self.model(state_tensor)
@@ -210,7 +213,13 @@ class PPOAgent:
             return int(Categorical(logits=logits).sample().item())
 
     def save(self, path: str) -> None:
+        dir_name = os.path.dirname(path)
+        if dir_name:
+            os.makedirs(dir_name, exist_ok=True)
         torch.save(self.model.state_dict(), path)
 
     def load(self, path: str) -> None:
-        self.model.load_state_dict(torch.load(path, map_location=self.device))
+        self.model.load_state_dict(
+            torch.load(path, map_location=self.device, weights_only=True)
+        )
+        self.model.eval()
