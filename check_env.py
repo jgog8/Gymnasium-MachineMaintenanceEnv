@@ -3,7 +3,7 @@ from machine_env import ContinuousMachineMaintenanceEnv
 from view_env import plot_history
 
 if __name__ == "__main__":
-    env = ContinuousMachineMaintenanceEnv(render_mode=None, max_steps=200)
+    env = ContinuousMachineMaintenanceEnv(render_mode=None, max_steps=360)
     check_env(env, skip_render_check=True)
     env.render_mode = "human"
 
@@ -20,7 +20,7 @@ if __name__ == "__main__":
 
     while not done:
         prev_hi = float(obs[0])
-        action = 1 if prev_hi >= 3.5 else 0
+        action = 1 if prev_hi >= 3.0 else 0
         # action = 0
         obs, reward, terminated, truncated, info = env.step(action)
 
