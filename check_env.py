@@ -16,12 +16,19 @@ if __name__ == "__main__":
     states = [float(obs[0])]
     maint_steps = []
     maint_states = []
+    maint_actions = []
     failed = False
 
     while not done:
-        prev_hi = float(obs[0])
-        action = 1 if prev_hi >= 3.0 else 0
-        # action = 0
+
+        # Threshold Policy: Decisão de ação baseada no valor do HI
+        hi = float(obs[0])
+        if hi >= 3.75:
+            action = 1 if env.np_random.random() < 0.7 else 2
+        else:
+            action = 0
+
+        # Observa ambiente
         obs, reward, terminated, truncated, info = env.step(action)
 
         current_step = info["step"]
@@ -29,14 +36,23 @@ if __name__ == "__main__":
         steps.append(current_step)
         states.append(current_hi)
 
-        if action == 1:
-            # Marca o passo e o HI em que a manutenção foi decidida
+        if action != 0:
+            # Marca o passo, o HI e o tipo de manutenção decidida
             maint_steps.append(current_step - 1)
-            maint_states.append(prev_hi)
+            maint_states.append(hi)
+            maint_actions.append(action)
 
         total_reward += reward
         failed = terminated
         done = terminated or truncated
 
     print(f"Episódio encerrado | Recompensa total: {total_reward:.2f}")
-    plot_history(steps, states, maint_steps, maint_states, total_reward, failed=failed)
+    plot_history(
+        steps,
+        states,
+        maint_steps,
+        maint_states,
+        maint_actions,
+        total_reward,
+        failed=failed,
+    )
