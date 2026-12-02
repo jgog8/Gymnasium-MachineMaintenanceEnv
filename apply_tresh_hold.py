@@ -1,6 +1,6 @@
 from gymnasium.utils.env_checker import check_env
-from machine_env import ContinuousMachineMaintenanceEnv
-from view_env import plot_history
+from enviroment.machine_env import ContinuousMachineMaintenanceEnv
+from enviroment.view_env import plot_history
 
 if __name__ == "__main__":
     env = ContinuousMachineMaintenanceEnv(render_mode=None, max_steps=360)

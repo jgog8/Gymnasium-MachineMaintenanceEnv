@@ -1,8 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import gymnasium as gym
-from ppo import PPOAgent
-from machine_env import ContinuousMachineMaintenanceEnv
+from model.PPO.ppo import PPOAgent
+from ambiente.machine_env import ContinuousMachineMaintenanceEnv
 
 
 def make_env():

@@ -2,9 +2,9 @@ import torch
 from torch.distributions import Categorical
 from gymnasium.utils.env_checker import check_env
 
-from machine_env import ContinuousMachineMaintenanceEnv
-from ppo import ActorCritic  # ajuste para o nome do seu arquivo
-from view_env import plot_history
+from ambiente.machine_env import ContinuousMachineMaintenanceEnv
+from model.PPO.ppo import ActorCritic  # ajuste para o nome do seu arquivo
+from ambiente.view_env import plot_history
 
 
 def predict_action(
