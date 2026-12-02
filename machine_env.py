@@ -19,7 +19,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
         degradation_mean: float = 0.18,
         degradation_std: float = 0.08,
         p_fail_min: float = 0.002,
-        p_fail_max: float = 0.70,
+        p_fail_max: float = 0.95,
         fail_exponent: float = 3.0,
         maintenance_cost: float = 1_000.0,
         failure_penalty: float = 55_000.0,
@@ -43,6 +43,8 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
         # Custos e penalidades
         self.maintenance_cost = maintenance_cost
         self.failure_penalty = failure_penalty
+        self.operating_min_reward = 0.0
+        self.operating_max_reward = 10.0
 
         # Espaço de observação contínuo [1.0, 5.0] e ação discreta {0, 1}
         self.observation_space = spaces.Box(
@@ -68,7 +70,7 @@ class ContinuousMachineMaintenanceEnv(gym.Env):
     def _operating_reward(self, hi: float) -> float:
         """Lucro operativo contínuo: 10.0 em HI=1.0 até 1.0 em HI=5.0."""
         norm_hi = (hi - self.hi_min) / (self.hi_max - self.hi_min)
-        return float(10.0 - 5.0 * norm_hi)
+        return float(self.operating_max_reward - (self.operating_max_reward - self.operating_min_reward) * norm_hi)
 
     def _get_obs(self) -> np.ndarray:
         return np.array([self.health_index], dtype=np.float32)
